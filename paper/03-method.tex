@@ -34,6 +34,32 @@ The composed latent $z$ still shows seams at box boundaries, because each region
 
 % Queue the benchmark table for the start of the experiments.
 
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
+\toprule
+\multirow{2}{*}{Method} & \multicolumn{3}{c}{Attribute Binding} & \multicolumn{2}{c}{Object Relationship} & \multirow{2}{*}{Complex $\uparrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+ & Color $\uparrow$ & Shape $\uparrow$ & Texture $\uparrow$ & Spatial $\uparrow$ & Non-Spatial $\uparrow$ & \\
+\midrule
+SD1.5 & 0.3134 & 0.2954 & 0.3772 & 0.1087 & 0.3015 & 0.2994 \\
+SD1.5 + MCCD & 0.3508 & 0.3193 & 0.4026 & 0.1462 & 0.3078 & 0.3054 \\
+\addlinespace
+SD2.0-base & 0.4498 & 0.3584 & 0.4319 & 0.1140 & 0.3045 & 0.3021 \\
+SD2.0-base + MCCD & 0.4823 & 0.3702 & 0.4621 & 0.1613 & 0.3106 & 0.3146 \\
+\addlinespace
+SDXL-base & 0.5744 & 0.4705 & 0.4907 & 0.1971 & 0.3009 & 0.3130 \\
+SDXL-base + MCCD & 0.6278 & 0.4832 & \textbf{0.5647} & 0.2350 & 0.3132 & 0.3348 \\
+\midrule
+\textbf{Ours (SDXL-base)} & \textbf{0.6731} & \textbf{0.5133} & 0.5522 & \textbf{0.3101} & \textbf{0.3155} & \textbf{0.4958} \\
+\bottomrule
+\end{tabular*}
+\caption{T2I-CompBench results. Baseline scores are from Table~1 of \citet{li2025mccd}.}
+\label{tab:full_results}
+\end{table*}
+
 \subsection{Spatially scheduled fusion}
 \label{sec:fusion}
 Our method gives the regional latent more weight near related objects early in denoising. The additional guidance is strongest at the centers of their repaired boxes.

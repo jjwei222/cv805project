@@ -1,4 +1,41 @@
 \section{Experiments}
+
+\begin{table*}[!t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
+\toprule
+\multirow{2}{*}{Method} & \multirow{2}{*}{Paradigm}
+& Planning / & Denoising & Total latency & Peak VRAM
+& \multirow{2}{*}{Spatial $\uparrow$} & \multirow{2}{*}{Complex $\uparrow$} \\
+& & repair (s) & (s) & (s/image) $\downarrow$ & (GB) & & \\
+\midrule
+SDXL-base & No explicit layout
+& 0.00 & $\sim$3.8--4.5 & $\sim$3.8--4.5 & $\sim$7.5--8.5 & 0.1971 & 0.3130 \\
+\addlinespace[2pt]
+SDXL-base + SLD & \begin{tabular}[c]{@{}l@{}}Post-generation\\self-correction\end{tabular}
+& $\sim$1.5--2.5 & $\sim$6.5--9.0 & $\sim$8.0--11.5 & $\sim$11.0--14.0 & 0.2391 & 0.3041 \\
+\addlinespace[2pt]
+SDXL-base + MCCD & \begin{tabular}[c]{@{}l@{}}Multi-agent +\\evaluator rework\end{tabular}
+& $\sim$3.5--6.5 & $\sim$8.0--10.5 & $\sim$11.5--17.0 & $\sim$13.0--16.5 & 0.2350 & 0.3348 \\
+\addlinespace[2pt]
+\textbf{Ours} & \begin{tabular}[c]{@{}l@{}}Multi-agent +\\one-shot QP\end{tabular}
+& $\sim$1.8--2.6 & $\sim$8.5--11.0 & $\sim$10.3--13.6 & $\sim$13.5--17.0 & 0.3101 & 0.4958 \\
+\bottomrule
+\end{tabular*}
+\caption{Approximate latency and peak VRAM on a single RTX 4090 (24\,GB) at $1024\times1024$, using prompts with two to three objects. Spatial and Complex scores are from Table~\ref{tab:full_results}. Dashes indicate unavailable scores.}
+\label{tab:latency_comparison}
+\end{table*}
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=\textwidth]{visual_results.png}
+    \caption{Qualitative comparisons for relative placement, occlusion and attribute binding on four diffusion backbones. In each pair of images the image from our method is labelled ``Ours''.}
+    \label{fig:visual}
+\end{figure*}
+
 \subsection{Experimental Setup}
 The full evaluation of our method makes use of SDXL-base~\citep{podell2024sdxl} with 20 denoising steps and a classifier-free guidance scale of 7.0. The full evaluation reports all six of the T2I-CompBench metrics~\citep{huang2023t2i}: Color, Shape, Texture, Spatial, Non-Spatial and Complex. Attribute binding is via BLIP-VQA~\citep{li2022blip}, Spatial is via UniDet~\citep{zhou2022simple} and Non-Spatial is via a CLIP based score~\citep{radford2021learning}. The Spatial evaluator looks at the relationship by using the centers of the detected boxes. The Complex score is a combination of the attribute and relationship evaluators from the benchmark.
 

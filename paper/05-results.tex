@@ -2,75 +2,13 @@
 
 \subsection{Main Quantitative Results}
 
-\begin{table*}[!t]
-\centering
-\small
-\setlength{\tabcolsep}{5pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccc@{}}
-\toprule
-\multirow{2}{*}{Method} & \multicolumn{3}{c}{Attribute Binding} & \multicolumn{2}{c}{Object Relationship} & \multirow{2}{*}{Complex $\uparrow$} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-6}
- & Color $\uparrow$ & Shape $\uparrow$ & Texture $\uparrow$ & Spatial $\uparrow$ & Non-Spatial $\uparrow$ & \\
-\midrule
-SD1.5 & 0.3134 & 0.2954 & 0.3772 & 0.1087 & 0.3015 & 0.2994 \\
-SD1.5 + MCCD & 0.3508 & 0.3193 & 0.4026 & 0.1462 & 0.3078 & 0.3054 \\
-\addlinespace
-SD2.0-base & 0.4498 & 0.3584 & 0.4319 & 0.1140 & 0.3045 & 0.3021 \\
-SD2.0-base + MCCD & 0.4823 & 0.3702 & 0.4621 & 0.1613 & 0.3106 & 0.3146 \\
-\addlinespace
-SDXL-base & 0.5744 & 0.4705 & 0.4907 & 0.1971 & 0.3009 & 0.3130 \\
-SDXL-base + MCCD & 0.6278 & 0.4832 & \textbf{0.5647} & 0.2350 & 0.3132 & 0.3348 \\
-\midrule
-\textbf{Ours (SDXL-base)} & \textbf{0.6731} & \textbf{0.5133} & 0.5522 & \textbf{0.3101} & \textbf{0.3155} & \textbf{0.4958} \\
-\bottomrule
-\end{tabular*}
-\caption{T2I-CompBench results. Baseline scores are from Table~1 of \citet{li2025mccd}.}
-\label{tab:full_results}
-\end{table*}
-
 Table~\ref{tab:full_results} compares our method with SDXL-base + MCCD. Spatial improves much more than Non-Spatial, so the clearest gain in object relationships is in where objects appear. The higher Complex score suggests that the benefit extends to prompts that combine several requirements. Color and Shape also improve, while Texture drops slightly.
 
 \subsection{Qualitative Analysis}
 
-\begin{figure*}[!t]
-    \centering
-    \includegraphics[width=\textwidth]{visual_results.png}
-    \caption{Qualitative comparisons for relative placement, occlusion and attribute binding on four diffusion backbones. In each pair of images the image from our method is labelled ``Ours''.}
-    \label{fig:visual}
-\end{figure*}
-
 Figure~\ref{fig:visual} shows the bicycle and mailbox, cat under a table, and teapot beside colorful books on four backbones. In the SD1.5 pair, Our method adds the missing red mailbox next to the bicycle and places the cat under the tabletop. In the SDXL-base teapot example, the colored book stack is clearly visible beside the silver teapot with our method. The cat example also shows how a partly occluded object can remain identifiable behind the table legs.
 
 \subsection{Inference cost}
-
-\begin{table*}[!t]
-\centering
-\small
-\setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llcccccc@{}}
-\toprule
-\multirow{2}{*}{Method} & \multirow{2}{*}{Paradigm}
-& Planning / & Denoising & Total latency & Peak VRAM
-& \multirow{2}{*}{Spatial $\uparrow$} & \multirow{2}{*}{Complex $\uparrow$} \\
-& & repair (s) & (s) & (s/image) $\downarrow$ & (GB) & & \\
-\midrule
-SDXL-base & No explicit layout
-& 0.00 & $\sim$3.8--4.5 & $\sim$3.8--4.5 & $\sim$7.5--8.5 & 0.1971 & 0.3130 \\
-\addlinespace[2pt]
-SDXL-base + SLD & \begin{tabular}[c]{@{}l@{}}Post-generation\\self-correction\end{tabular}
-& $\sim$1.5--2.5 & $\sim$6.5--9.0 & $\sim$8.0--11.5 & $\sim$11.0--14.0 & 0.2391 & 0.3041 \\
-\addlinespace[2pt]
-SDXL-base + MCCD & \begin{tabular}[c]{@{}l@{}}Multi-agent +\\evaluator rework\end{tabular}
-& $\sim$3.5--6.5 & $\sim$8.0--10.5 & $\sim$11.5--17.0 & $\sim$13.0--16.5 & 0.2350 & 0.3348 \\
-\addlinespace[2pt]
-\textbf{Ours} & \begin{tabular}[c]{@{}l@{}}Multi-agent +\\one-shot QP\end{tabular}
-& $\sim$1.8--2.6 & $\sim$8.5--11.0 & $\sim$10.3--13.6 & $\sim$13.5--17.0 & 0.3101 & 0.4958 \\
-\bottomrule
-\end{tabular*}
-\caption{Approximate latency and peak VRAM on a single RTX 4090 (24\,GB) at $1024\times1024$, using prompts with two to three objects. Spatial and Complex scores are from Table~\ref{tab:full_results}. Dashes indicate unavailable scores.}
-\label{tab:latency_comparison}
-\end{table*}
 
 The cost comparison in Table~\ref{tab:latency_comparison} uses an NVIDIA GeForce RTX 4090 (24\,GB), $1024\times1024$ images, 50 denoising steps, and prompts with two to three objects. This is a separate configuration from the 20-step quality evaluation.
 
