@@ -1,0 +1,6 @@
+\section{Introduction}
+Consider the prompt ``a green plant to the right of a window''. A diffusion model may draw both objects and still put the plant on the left. A scene parser can identify the relation correctly while proposing boxes that violate it. During diffusion, giving regional guidance the same weight everywhere also limits its influence near the objects that need to be placed. Our method addresses these issues at inference time.
+\begin{itemize}
+\item \textbf{Joint layout repair.} Before diffusion, a small quadratic program moves the box centers as little as possible to satisfy the directional constraints jointly when feasible.
+\item \textbf{Relation-aware composition.} Depth order follows the relations between overlapping objects. Our method smooths seams at box edges while preserving fine detail. Fusion gives related regions more weight early in denoising.
+\end{itemize}

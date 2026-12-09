@@ -1,0 +1,5 @@
+\section{Related Work}
+\paragraph{Compositional Text-to-Image Generation.}
+Composable Diffusion~\citep{liu2022compositional} does composition at inference time. Structured Diffusion~\citep{feng2022training} and Attend-and-Excite~\citep{chefer2023attend} use attention guidance for compositional generation.
+\paragraph{Layout-Guided Generation.}
+LayoutGPT~\citep{feng2024layoutgpt} uses a language model to predict bounding boxes for layout-conditioned generation. LLM-grounded Diffusion~\citep{lian2023llm} conditions generation on a language model's layout. RPG~\citep{yang2024rpg} splits the prompt into regions and controls generation per region. SLD~\citep{wu2024sld} detects mismatches after generation and moves, adds, or removes objects in latent space. Our method uses the relations in the prompt to jointly repair the layout before generation.
