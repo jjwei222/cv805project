@@ -1,0 +1,60 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{method.png}
+\caption{Overview of inference. (a) Joint layout repair adjusts the parsed boxes to satisfy feasible directional constraints. (b) Relation-guided depth layering and frequency-decoupled smoothing refine the regional latent. Spatially scheduled fusion gives this latent more weight near the repaired boxes in the early denoising steps.}
+\label{fig:method}
+\end{figure*}
+
+The scene parser follows the multi-agent setup of \citet{li2025mccd}. Given a prompt, it extracts object descriptions, attributes, spatial and action relations, and initial bounding boxes. Our method jointly repairs those boxes before diffusion (Section~\ref{sec:repair}). During denoising, relation-guided depth layering and frequency-decoupled smoothing shape the regional latent (Section~\ref{sec:layering}). Spatially scheduled fusion combines it with the full-prompt latent.
+
+\subsection{Joint layout repair}
+\label{sec:repair}
+Prior to diffusion we jointly optimize the centers of the parsed boxes while holding their widths and heights fixed. The normalized coordinates are in $[0,1]$ with the origin at the top left. The parser gives us $c_i^0=(x_i^0,y_i^0)$ for box $i$. We denote the new (corrected) center as $c_i=(x_i,y_i)$ and the fixed dimensions as $w_i,h_i$. The objective is the sum of the squared distances from the original centers.
+\begin{equation}
+\min_{\{c_i\}} \; \sum_i \lVert c_i-c_i^0\rVert_2^2
+\end{equation}
+Each directional relation adds a linear constraint with a minimum separation of $\delta=0.10$ on the corresponding axis. We use this fixed margin for both axes, corresponding to $10\%$ of the image width or height. If $i$ is to the left of $j$ then we have $x_j-x_i\ge\delta$. If $i$ is above $j$ then we have $y_j-y_i\ge\delta$. The swap gives us the constraints for 'right of' and 'below'. The program uses directional relations and has no 'next to' type of constraints in the constraint set. The image bounds $w_i/2\le x_i\le 1-w_i/2$ and $h_i/2\le y_i\le 1-h_i/2$ ensure the whole box is in the image. The strictly convex quadratic objective together with the linear constraints defines a QP with a unique optimum whenever the constraints are feasible. If a referenced box is missing or the constraints are infeasible we record that status and keep the parsed layout.
+
+A three object chain demonstrates how fixing one relationship in a single pass can in fact break another relationship. A, B and C all have a width of $0.20$ and all have their horizontal centers initially at $(0.65,0.45,0.55)$. The prompt is that A is to the left of B and B is to the left of C with $\delta=0.10$. B is initially far enough to the left of C for the second relationship to be satisfied. A one pass fix of just A and B takes them to $0.50$ and $0.60$ respectively which puts B to the right of C. A joint repair gives $(0.45,0.55,0.65)$ and the chain is satisfied at a total squared displacement of $0.06$.
+ 
+\subsection{Depth layering and smoothing}
+\label{sec:layering}
+The parsed object relations set the front-to-back order where boxes overlap.
+
+In the cat-under-table example in Figure~\ref{fig:method}, the table is the front layer where the boxes overlap. Starting from the background latent, object latents are stacked from back to front,
+\begin{equation}
+z \leftarrow (1-m_i)\odot z + m_i\odot z_i,
+\end{equation}
+where $z_i$ is the latent of object $i$ and $m_i$ is the spatial mask for its region. For rigid occlusions $m_i$ is binary, so the front object covers the one behind it. For objects linked by an interaction, $m_i$ is softened near the shared boundary so that their features blend.
+
+The composed latent $z$ still shows seams at box boundaries, because each region was generated separately. We split it with a Gaussian filter into a low-frequency component $z^{\mathrm{low}}$ and a high-frequency residual $z-z^{\mathrm{low}}$. We smooth only $z^{\mathrm{low}}$ near box boundaries to reduce seams while retaining the high-frequency residual. Adding the residual back gives the regional latent $z^{\mathrm{smooth}}_{t-1}$.
+
+% Queue the benchmark table for the start of the experiments.
+
+\subsection{Spatially scheduled fusion}
+\label{sec:fusion}
+Our method gives the regional latent more weight near related objects early in denoising. The additional guidance is strongest at the centers of their repaired boxes.
+
+Let $\mathcal{R}$ be the set of boxes that are repaired and are involved in directional relations in the full model. The contribution of each box peaks at its center and falls off to zero at its edges. With $\tau(s)=\max\{0,1-|s|\}$, the mask for box $i$ is
+\begin{equation}
+  m_i(u,v)=\tau\!\left(\frac{2(u-x_i)}{w_i}\right)
+           \tau\!\left(\frac{2(v-y_i)}{h_i}\right).
+\end{equation}
+When the object boxes overlap the strongest mask response at a location is used to set the scene mask at that location.
+$M(p)=\max_{i\in\mathcal{R}}m_i(p)$ where $p=(u,v)$ uses the same normalized coordinates as the boxes. If $\mathcal{R}$ is empty then $M(p)=0$.
+
+For the 20 step run we start at $k=1$. A local term is added to the baseline regional weight. That term is proportional to $M(p)$ and drops to zero by step 10.
+\begin{equation}
+  w_k(p)=0.20+0.20\,M(p)\max\!\left\{0,\frac{10-k}{9}\right\}.
+\end{equation}
+We apply that weight to the regional latent in the diffusion update at time step $t$.
+\begin{equation}
+\begin{aligned}
+  z_{t-1}(p) ={}& [1-w_k(p)]\,z^c_{t-1}(p)\\
+               &+w_k(p)\,z^{\mathrm{smooth}}_{t-1}(p).
+\end{aligned}
+\end{equation}
+The 20-step configuration reaches a regional weight of $0.40$ at a box center in step 1. The added weight drops to zero at step 10, returning to a fixed regional weight of $0.20$~\citep[Eq.~18]{li2025mccd}.
