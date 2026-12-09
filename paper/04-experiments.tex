@@ -1,0 +1,6 @@
+\section{Experiments}
+\subsection{Experimental Setup}
+The full evaluation of our method makes use of SDXL-base~\citep{podell2024sdxl} with 20 denoising steps and a classifier-free guidance scale of 7.0. The full evaluation reports all six of the T2I-CompBench metrics~\citep{huang2023t2i}: Color, Shape, Texture, Spatial, Non-Spatial and Complex. Attribute binding is via BLIP-VQA~\citep{li2022blip}, Spatial is via UniDet~\citep{zhou2022simple} and Non-Spatial is via a CLIP based score~\citep{radford2021learning}. The Spatial evaluator looks at the relationship by using the centers of the detected boxes. The Complex score is a combination of the attribute and relationship evaluators from the benchmark.
+
+\subsection{Layout evaluation}
+Each T2I-CompBench spatial prompt is parsed once using the setup in Section~\ref{sec:method}. The resulting boxes serve as a common baseline. We then compare this parsed layout with a sequential repair pass and a joint solve. The sequential pass processes relations in the order returned by the parser. When a relation is violated, it moves the two boxes by the smallest amount needed to satisfy it. The layout evaluation tracks the fraction of scenes that satisfy all directional relations, the mean displacement of box centers, and the number of infeasible scenes.

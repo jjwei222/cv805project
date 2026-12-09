@@ -1,0 +1,4 @@
+\section{Conclusion and Future Work}
+Our method jointly repairs the initial layout and uses the corrected boxes to guide composition during denoising. On SDXL-base, it improves Spatial and Complex scores, with a small drop in Texture. Denoising takes up most of the inference time. 
+
+\paragraph{Future work.} A matched ablation should remove joint repair, depth layering, frequency-decoupled smoothing, and scheduled fusion individually while keeping the settings fixed. Measuring layout constraint satisfaction alongside image scores would clarify where each component helps. Repeating the timing comparison on the same hardware and prompts would also show how latency and peak memory change with object count.
