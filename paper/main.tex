@@ -1,0 +1,41 @@
+% Format from the official CVPR 2027 Author Kit.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[pagenumbers]{cvpr}
+
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,multirow}
+\usepackage{graphicx}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{Joint Layout Repair and Relation-Aware Composition for Text-to-Image Generation}
+\author{Jinjie Wei}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Text-to-image models often misplace objects even when all requested objects are present. Our method improves spatial control without fine-tuning the diffusion model. It first solves a joint quadratic program that moves the initial boxes as little as possible while satisfying feasible directional constraints. During denoising, relation-guided depth layering orders overlapping objects, frequency-decoupled smoothing reduces seams, and spatially scheduled fusion gives the repaired regions more influence in the early steps. On T2I-CompBench with SDXL-base, the strongest gains are in object placement and complex prompts, suggesting that layout guidance helps the model follow several constraints in the same image.
+\end{abstract}
+
+\InputIfFileExists{01-introduction.tex}{}{}
+\InputIfFileExists{02-related-work.tex}{}{}
+\InputIfFileExists{03-method.tex}{}{}
+\InputIfFileExists{04-experiments.tex}{}{}
+\InputIfFileExists{05-results.tex}{}{}
+\InputIfFileExists{06-conclusion.tex}{}{}
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{references}
+}
+
+\end{document}
