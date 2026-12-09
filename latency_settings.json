@@ -1,0 +1,31 @@
+{
+  "paper_settings": {
+    "source": "MCCD paper, Sec. 4.2",
+    "gpu": "single NVIDIA A800",
+    "mcp_model": "GPT-4o-mini",
+    "backbones": ["SD1.5", "SD2.0-base", "SD2.0", "SDXL-base"],
+    "note": "Paper omits software versions, image size, dtype, scheduler, batch size, exact seeds and warm-up."
+  },
+  "generation": {
+    "steps": 20,
+    "guidance_scale": 7.0,
+    "width": 512,
+    "height": 512,
+    "dtype": "float16",
+    "batch_size": 1,
+    "scheduler": "checkpoint",
+    "negative_prompt": null,
+    "plan_cache": false
+  },
+  "timing": {
+    "warmup": 1,
+    "repeats": 1,
+    "seeds": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  },
+  "checkpoints": {
+    "sd15": {"path_or_repo": null, "revision": null},
+    "sd20-base": {"path_or_repo": null, "revision": null},
+    "sd20": {"path_or_repo": null, "revision": null},
+    "sdxl-base": {"path_or_repo": null, "revision": null}
+  }
+}
